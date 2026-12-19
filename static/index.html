@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zera Tools — AI Multimedia & Media Processing Suite</title>
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="topbar">
+      <div class="brand" id="home-logo-btn" style="cursor: pointer;" title="Kembali ke Home">
+        <div class="logo-dot"></div>
+        <div>
+          <h1>Zera Tools <span class="brand-sub-tag">Multimedia Suite</span></h1>
+          <p class="subtitle">Developed by Zera (Sezera) • Co-Engineered with Gemini AI</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="back-home-btn" class="nav-home-btn hidden">← Menu Utama</button>
+        <div class="hw-badges">
+          <span class="badge">Vulkan NCNN Engine</span>
+          <span class="badge">100% Offline</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 0. HOME PAGE -->
+    <section id="view-home" class="home-section">
+      <div class="home-intro">
+        <h2>Zera Multimedia Tools</h2>
+        <p>Kumpulan utilitas AI lokal untuk restorasi foto, peningkatan kualitas video, interpolasi FPS, hingga transkrip media.</p>
+      </div>
+
+      <div class="tools-grid">
+        <div class="tool-card" data-target="photo-upscale">
+          <div class="tool-icon blue">🖼️</div>
+          <h3>Upscale Foto</h3>
+          <p>Perbesar resolusi foto hingga 2x atau 4x dengan rekonstruksi detail tajam menggunakan Real-ESRGAN.</p>
+          <span class="tool-tag">Real-ESRGAN x4plus / Anime</span>
+        </div>
+
+        <div class="tool-card" data-target="video-upscale">
+          <div class="tool-icon purple">🎬</div>
+          <h3>Upscale Video</h3>
+          <p>Tingkatkan kejernihan video buram ke resolusi 1080p FullHD atau 1440p 2K secara frame-by-frame.</p>
+          <span class="tool-tag">Super-Resolution AI</span>
+        </div>
+
+        <div class="tool-card" data-target="fps-smooth">
+          <div class="tool-icon emerald">⚡</div>
+          <h3>Smoothing FPS</h3>
+          <p>Lipat gandakan frame rate video (2x, 4x, hingga 8x FPS) dengan AI Optical Flow agar gerakan ekstra mulus.</p>
+          <span class="tool-tag">RIFE v4.6 / Optical Flow</span>
+        </div>
+
+        <div class="tool-card" data-target="transcribe">
+          <div class="tool-icon amber">🎙️</div>
+          <h3>Transcribe Video</h3>
+          <p>Ubah ucapan dalam video atau audio menjadi teks lengkap beserta timeline detik & subtitle (.SRT).</p>
+          <span class="tool-tag">Whisper Multi-Language AI</span>
+        </div>
+
+        <div class="tool-card" data-target="inspector">
+          <div class="tool-icon cyan">📊</div>
+          <h3>Detail Data Video</h3>
+          <p>Inspeksi metadata teknis mendalam: Resolusi, Bitrate, FPS presisi, Codec, Color Space, & Audio.</p>
+          <span class="tool-tag">FFprobe Deep Inspector</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. UPSCALE FOTO -->
+    <section id="view-photo-upscale" class="tool-view hidden">
+      <div class="main-grid">
+        <aside class="panel">
+          <h2 class="panel-title">Upscale Foto</h2>
+          <div class="form-group">
+            <label>Faktor Skala</label>
+            <div class="btn-group" id="photo-scale-group">
+              <button type="button" class="option-btn" data-val="2">2x</button>
+              <button type="button" class="option-btn active" data-val="4">4x</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Model AI Foto</label>
+            <select id="photo-model">
+              <option value="0">realesrgan-x4plus (Foto Realis)</option>
+              <option value="1">realesrgan-x4plus-anime (Ilustrasi / Anime)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tile Size (Manajemen VRAM GPU)</label>
+            <select id="photo-tile-preset">
+              <option value="128">Low — 128 px (VRAM 2 GB – 4 GB)</option>
+              <option value="256" selected>Medium — 256 px (VRAM 4 GB – 6 GB)</option>
+              <option value="512">High — 512 px (VRAM 8 GB+)</option>
+              <option value="custom">Custom — Atur Manual...</option>
+            </select>
+            <div id="photo-tile-custom-box" class="custom-tile-box hidden">
+              <div class="custom-input-row">
+                <input type="number" id="photo-tile-custom" value="384" min="64" max="2048" step="32" />
+                <span>px</span>
+              </div>
+              <div id="photo-vram-est" class="vram-est-badge">Estimasi Kebutuhan: ~4.5 GB VRAM</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Folder Output</label>
+            <input type="text" id="photo-outdir" value="result" />
+          </div>
+          <button id="btn-run-photo" class="primary-btn" disabled>Proses Foto</button>
+          <div id="status-photo" class="status-box hidden"></div>
+        </aside>
+
+        <div class="panel">
+          <div id="drop-photo" class="dropzone">
+            <input type="file" id="input-photo" accept="image/png, image/jpeg, image/webp" hidden />
+            <div>
+              <p class="drop-title">Drag & drop foto ke sini, atau <span>pilih file</span></p>
+              <p class="drop-sub">PNG, JPG, WEBP</p>
+            </div>
+          </div>
+          <div id="preview-photo" class="hidden">
+            <div class="preview-header">
+              <span id="info-photo">foto.jpg</span>
+              <button class="text-btn" onclick="resetTool('photo')">Ganti Foto</button>
+            </div>
+            <div class="comparison-wrapper" id="comp-box">
+              <img id="img-after" alt="After" />
+              <div class="img-before-clip" id="before-clip"><img id="img-before" alt="Before" /></div>
+              <div class="slider-handle" id="slider-handle"><div class="slider-knob">⇄</div></div>
+              <span class="tag tag-before">Original</span>
+              <span class="tag tag-after" id="after-tag">Preview</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. UPSCALE VIDEO -->
+    <section id="view-video-upscale" class="tool-view hidden">
+      <div class="main-grid">
+        <aside class="panel">
+          <h2 class="panel-title">Upscale Video</h2>
+          <div class="form-group">
+            <label>Target Resolusi</label>
+            <div class="btn-group" id="vidup-res-group">
+              <button type="button" class="option-btn active" data-val="1080">1080p FullHD</button>
+              <button type="button" class="option-btn" data-val="1440">1440p 2K</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Model AI Video</label>
+            <select id="vidup-model">
+              <option value="2" selected>realesr-animevideov3 (Native Video — Cepat)</option>
+              <option value="0">realesrgan-x4plus (Ultra Detail — Berat)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tile Size (Manajemen VRAM GPU)</label>
+            <select id="vidup-tile-preset">
+              <option value="128">Low — 128 px (VRAM 2 GB – 4 GB)</option>
+              <option value="256" selected>Medium — 256 px (VRAM 4 GB – 6 GB)</option>
+              <option value="512">High — 512 px (VRAM 8 GB+)</option>
+              <option value="custom">Custom — Atur Manual...</option>
+            </select>
+            <div id="vidup-tile-custom-box" class="custom-tile-box hidden">
+              <div class="custom-input-row">
+                <input type="number" id="vidup-tile-custom" value="384" min="64" max="2048" step="32" />
+                <span>px</span>
+              </div>
+              <div id="vidup-vram-est" class="vram-est-badge">Estimasi Kebutuhan: ~3.2 GB VRAM</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Folder Output</label>
+            <input type="text" id="vidup-outdir" value="result" />
+          </div>
+          <button id="btn-run-vidup" class="primary-btn" disabled>Render Upscale Video</button>
+          <div id="prog-vidup" class="progress-wrapper hidden">
+            <div class="progress-header"><span id="lbl-vidup">Merender...</span><span id="pct-vidup">0%</span></div>
+            <div class="progress-bar-bg"><div id="bar-vidup" class="progress-bar-fill"></div></div>
+          </div>
+          <div id="status-vidup" class="status-box hidden"></div>
+        </aside>
+
+        <div class="panel">
+          <div id="drop-vidup" class="dropzone">
+            <input type="file" id="input-vidup" accept="video/*" hidden />
+            <div>
+              <p class="drop-title">Drag & drop video ke sini, atau <span>pilih file</span></p>
+              <p class="drop-sub">MP4, MKV, WEBM, MOV</p>
+            </div>
+          </div>
+          <div id="preview-vidup" class="hidden">
+            <div class="preview-header">
+              <span id="info-vidup">video.mp4</span>
+              <button class="text-btn" onclick="resetTool('vidup')">Ganti Video</button>
+            </div>
+            <div class="video-player-box"><video id="player-vidup" controls></video></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SMOOTHING FPS -->
+    <section id="view-fps-smooth" class="tool-view hidden">
+      <div class="main-grid">
+        <aside class="panel">
+          <h2 class="panel-title">Smoothing FPS (Interpolasi)</h2>
+          <div class="form-group">
+            <label>Lipat Gandakan Frame Rate</label>
+            <div class="btn-group-3" id="fps-mult-group">
+              <button type="button" class="option-btn active" data-val="2">2x FPS</button>
+              <button type="button" class="option-btn" data-val="4">4x FPS</button>
+              <button type="button" class="option-btn" data-val="8">8x FPS</button>
+            </div>
+            <small class="hint">Contoh: 30 FPS × 2 = 60 FPS | 60 FPS × 2 = 120 FPS</small>
+          </div>
+          <div class="form-group">
+            <label>Model Optical Flow</label>
+            <select id="fps-engine">
+              <option value="rife" selected>RIFE v4.6 AI (Vulkan GPU — Paling Mulus)</option>
+              <option value="dis">OpenCV DIS Optical Flow (CPU Ringan)</option>
+            </select>
+          </div>
+
+          <!-- GPU GAIN / MANAJEMEN VRAM (RIFE) -->
+          <div class="form-group" id="fps-rife-gain-group">
+            <label>GPU Gain / Manajemen VRAM</label>
+            <select id="fps-gain-preset">
+              <option value="low" selected>Low — Hemat VRAM (2 GB – 4 GB / iGPU)</option>
+              <option value="medium">Medium — Seimbang (4 GB – 6 GB VRAM)</option>
+              <option value="high">High — Performa Penuh (8 GB+ VRAM)</option>
+              <option value="custom">Custom — Atur Thread & UHD Mode...</option>
+            </select>
+
+            <div id="fps-gain-custom-box" class="custom-tile-box hidden">
+              <div class="custom-input-row" style="margin-bottom: 8px;">
+                <span style="min-width: 110px;">GPU Workers:</span>
+                <input type="number" id="fps-custom-workers" value="1" min="1" max="4" step="1" />
+                <span>thread</span>
+              </div>
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.82rem; color: var(--text-primary); margin: 0;">
+                <input type="checkbox" id="fps-custom-uhd" checked />
+                Aktifkan UHD Memory Saver (-u)
+              </label>
+              <div id="fps-vram-est" class="vram-est-badge">Estimasi Kebutuhan: ~2.4 GB VRAM (Aman untuk iGPU)</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Folder Output</label>
+            <input type="text" id="fps-outdir" value="result" />
+          </div>
+          <button id="btn-run-fps" class="primary-btn" disabled>Mulai Smoothing FPS</button>
+          <div id="prog-fps" class="progress-wrapper hidden">
+            <div class="progress-header"><span id="lbl-fps">Menginterpolasi...</span><span id="pct-fps">0%</span></div>
+            <div class="progress-bar-bg"><div id="bar-fps" class="progress-bar-fill"></div></div>
+          </div>
+          <div id="status-fps" class="status-box hidden"></div>
+        </aside>
+
+        <div class="panel">
+          <div id="drop-fps" class="dropzone">
+            <input type="file" id="input-fps" accept="video/*" hidden />
+            <div>
+              <p class="drop-title">Drag & drop video ke sini, atau <span>pilih file</span></p>
+              <p class="drop-sub">Resolusi asli dipertahankan, hanya FPS yang dilipatgandakan</p>
+            </div>
+          </div>
+          <div id="preview-fps" class="hidden">
+            <div class="preview-header">
+              <span id="info-fps">video.mp4</span>
+              <button class="text-btn" onclick="resetTool('fps')">Ganti Video</button>
+            </div>
+            <div class="video-player-box"><video id="player-fps" controls></video></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TRANSCRIBE VIDEO -->
+    <section id="view-transcribe" class="tool-view hidden">
+      <div class="main-grid">
+        <aside class="panel">
+          <h2 class="panel-title">Transcribe Multi-Bahasa</h2>
+          <div class="form-group">
+            <label>Ukuran Model Whisper</label>
+            <select id="trans-model">
+              <option value="tiny">Tiny (Sangat Cepat / Draft)</option>
+              <option value="base" selected>Base (Seimbang & Akurat)</option>
+              <option value="small">Small (Akurasi Tinggi — Rekomendasi ID/EN)</option>
+              <option value="medium">Medium (Paling Presisi — Lebih Berat)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Bahasa Audio / Video</label>
+            <select id="trans-lang">
+              <option value="auto" selected>🌐 Deteksi Otomatis (Multi-Bahasa / Campuran)</option>
+              <option value="id">🇮🇩 Bahasa Indonesia</option>
+              <option value="en">🇺🇸 Bahasa Inggris (English)</option>
+              <option value="ja">🇯🇵 Bahasa Jepang (日本語)</option>
+              <option value="ko">🇰🇷 Bahasa Korea (한국어)</option>
+              <option value="zh">🇨🇳 Bahasa Mandarin (中文)</option>
+              <option value="ar">🇸🇦 Bahasa Arab (العربية)</option>
+              <option value="ms">🇲🇾 Bahasa Melayu</option>
+              <option value="es">🇪🇸 Bahasa Spanyol (Español)</option>
+              <option value="fr">🇫🇷 Bahasa Prancis (Français)</option>
+              <option value="de">🇩🇪 Bahasa Jerman (Deutsch)</option>
+              <option value="ru">🇷🇺 Bahasa Rusia (Русский)</option>
+            </select>
+            <small class="hint">Gunakan <b>Deteksi Otomatis</b> jika video mencampur Bahasa Indonesia & Inggris.</small>
+          </div>
+          <div class="form-group">
+            <label>Folder Simpan (.TXT & .SRT)</label>
+            <input type="text" id="trans-outdir" value="result" />
+          </div>
+          <button id="btn-run-trans" class="primary-btn" disabled>Mulai Transcribe</button>
+          <div id="status-trans" class="status-box hidden"></div>
+        </aside>
+
+        <div class="panel">
+          <div id="drop-trans" class="dropzone">
+            <input type="file" id="input-trans" accept="video/*,audio/*" hidden />
+            <div>
+              <p class="drop-title">Drag & drop video atau audio, atau <span>pilih file</span></p>
+              <p class="drop-sub">Mendukung MP4, MKV, WEBM, MP3, WAV, M4A</p>
+            </div>
+          </div>
+
+          <div id="preview-trans" class="hidden">
+            <div class="preview-header">
+              <span id="info-trans">file.mp4</span>
+              <div>
+                <button class="text-btn" id="btn-copy-trans">Salin Teks</button>
+                <button class="text-btn" onclick="resetTool('trans')">Ganti File</button>
+              </div>
+            </div>
+
+            <div class="trans-media-bar">
+              <video id="trans-media-player" controls></video>
+            </div>
+
+            <div class="timeline-tabs">
+              <button type="button" class="tl-tab active" data-tl="segments">Timeline Kalimat</button>
+              <button type="button" class="tl-tab" data-tl="words">Timeline Per Kata (Detik Presisi)</button>
+              <button type="button" class="tl-tab" data-tl="raw">Teks Mentah (.TXT)</button>
+            </div>
+
+            <div id="tl-view-segments" class="timeline-list">
+              <p class="tl-placeholder">Klik "Mulai Transcribe" untuk menghasilkan timeline percakapan...</p>
+            </div>
+
+            <div id="tl-view-words" class="timeline-words-wrap hidden"></div>
+
+            <textarea id="trans-output-text" class="transcript-box hidden" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DETAIL DATA VIDEO -->
+    <section id="view-inspector" class="tool-view hidden">
+      <div class="panel" style="max-width: 900px; margin: 0 auto;">
+        <div class="preview-header">
+          <h2 class="panel-title" style="margin: 0;">Detail Data Video (Media Inspector)</h2>
+          <button id="btn-reset-inspect" class="text-btn hidden">Cek File Lain</button>
+        </div>
+
+        <div id="drop-inspect" class="dropzone" style="min-height: 260px;">
+          <input type="file" id="input-inspect" accept="video/*,audio/*" hidden />
+          <div>
+            <p class="drop-title">Drag & drop file video ke sini untuk melihat metadata lengkap</p>
+            <p class="drop-sub">Menampilkan Resolusi, Bitrate, FPS Asli, Codec, Pixel Format, & Audio Stream</p>
+          </div>
+        </div>
+
+        <div id="inspect-result" class="hidden">
+          <div class="inspect-grid" id="inspect-cards"></div>
+        </div>
+      </div>
+    </section>
+
+   <footer class="app-footer">
+  <span><strong>Zera Tools</strong> — AI Multimedia & Media Processing Suite</span>
+  <span>Developed by <strong>Zera (Sezera)</strong> • Helped by <strong>Gemini AI</strong></span>
+</footer>
+  </div>
+
+  <script src="script.js?v=8"></script>
+</body>
+</html>

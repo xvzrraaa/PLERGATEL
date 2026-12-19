@@ -1,0 +1,8 @@
+venv/
+.venv/
+__pycache__/
+temp_uploads/
+result/
+ffmpeg_render.log
+*.pyc
+rife-bin/
